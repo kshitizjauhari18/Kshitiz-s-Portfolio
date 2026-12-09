@@ -104,8 +104,10 @@ section { padding: clamp(4.5rem, 10vw, 8rem) 0; border-bottom: 1px solid var(--l
 .eyebrow { margin: 0 0 1.5rem; }
 h1, h2, h3, p { margin-top: 0; }
 h1 { max-width: 100%; margin-bottom: 1rem; font-size: clamp(3.5rem, 9vw, 7.8rem); line-height: .99; letter-spacing: -.075em; text-wrap: balance; }
+.hero-intro { display: block; font-size: clamp(2.1rem, 5vw, 4.2rem); line-height: 1.1; letter-spacing: -.06em; }
 h1 > .hero-name { display: block; margin-top: .12em; color: var(--cyan); text-shadow: 0 0 34px rgba(77, 217, 208, .16); }
 .hero-name span { display: block; }
+.hero-name span:last-child { margin-left: clamp(1.25rem, 4vw, 3rem); }
 .hero-tagline { margin: 1rem 0 .5rem; color: var(--ice); font-size: clamp(1.05rem, 2vw, 1.35rem); font-weight: 700; }
 .hero-summary { max-width: 610px; color: var(--muted); font-size: 1.05rem; }
 .focus-note { display: flex; align-items: center; gap: .85rem; width: fit-content; margin: 1.2rem 0 .2rem; padding: .75rem 1rem; border: 1px solid var(--line); border-radius: .75rem; background: rgba(6, 25, 30, .78); }
