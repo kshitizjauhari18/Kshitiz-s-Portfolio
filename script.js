@@ -74,9 +74,16 @@ function createProjectCard(project, index) {
   const links = document.createElement("div");
   links.className = "project-links";
   (project.links || []).forEach((projectLink) => {
-    if (!projectLink?.href || !/^https?:\/\//i.test(projectLink.href)) return;
+    if (!projectLink?.href || !projectLink.label) return;
+    let destination;
+    try {
+      destination = new URL(projectLink.href, window.location.href);
+    } catch {
+      return;
+    }
+    if (!["http:", "https:"].includes(destination.protocol)) return;
     const link = document.createElement("a");
-    link.href = projectLink.href;
+    link.href = destination.href;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     link.textContent = projectLink.label;
