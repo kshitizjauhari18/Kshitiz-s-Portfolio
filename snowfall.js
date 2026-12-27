@@ -13,6 +13,8 @@
   const flakes = [];
   const sparks = [];
   const binWidth = 12;
+  const photo = document.querySelector(".hero-photo img");
+  let photoBanks = [];
   let width = 0;
   let height = 0;
   let banks = [];
@@ -60,6 +62,21 @@
     const dt = lastTime ? Math.min((time - lastTime) / 1000, 0.04) : 0;
     lastTime = time;
     context.clearRect(0, 0, width, height);
+    const photoRect = photo?.getBoundingClientRect();
+    if (photoRect && photoBanks.length !== Math.ceil(photoRect.width / binWidth)) {
+      photoBanks = Array(Math.ceil(photoRect.width / binWidth)).fill(0);
+    }
+
+    if (photoRect && pointer && Math.abs(pointer.y - photoRect.top) < 65) {
+      for (let i = 0; i < photoBanks.length; i++) {
+        const x = photoRect.left + (i + 0.5) * binWidth;
+        const distance = Math.abs(pointer.x - x);
+        if (distance < 60 && photoBanks[i] > 0) {
+          photoBanks[i] = Math.max(0, photoBanks[i] - dt * 85 * (1 - distance / 60));
+          if (Math.random() < dt * 15) scatter(x, photoRect.top - photoBanks[i], colors[1]);
+        }
+      }
+    }
 
     if (pointer) {
       const center = Math.floor(pointer.x / binWidth);
@@ -91,6 +108,17 @@
       if (flake.x > width + 5) flake.x = -4;
       const bin = Math.max(0, Math.min(banks.length - 1, Math.floor(flake.x / binWidth)));
 
+      if (photoRect && photoRect.top >= 0 && photoRect.top < height &&
+          flake.x >= photoRect.left + 12 && flake.x < photoRect.right - 12) {
+        const photoBin = Math.floor((flake.x - photoRect.left) / binWidth);
+        if (flake.y >= photoRect.top - photoBanks[photoBin] - flake.radius &&
+            flake.y - flake.speed * dt < photoRect.top - photoBanks[photoBin] + flake.radius) {
+          photoBanks[photoBin] = Math.min(20, photoBanks[photoBin] + flake.radius * 0.85);
+          flakes[i] = makeFlake();
+          continue;
+        }
+      }
+
       if (pointer && Math.hypot(flake.x - pointer.x, flake.y - pointer.y) < 28) {
         scatter(flake.x, flake.y, flake.color);
         flakes[i] = makeFlake();
@@ -106,6 +134,18 @@
       context.beginPath();
       context.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
       context.fill();
+    }
+
+    if (photoRect && photoRect.top >= 0 && photoRect.top < height) {
+      context.globalAlpha = 1;
+      context.fillStyle = "rgba(128, 234, 225, 0.8)";
+      for (let i = 1; i < photoBanks.length - 1; i++) {
+        if (photoBanks[i] <= 0) continue;
+        context.beginPath();
+        context.ellipse(photoRect.left + (i + 0.5) * binWidth, photoRect.top,
+          binWidth * 0.8, photoBanks[i], 0, Math.PI, Math.PI * 2);
+        context.fill();
+      }
     }
 
     for (let i = sparks.length - 1; i >= 0; i--) {
